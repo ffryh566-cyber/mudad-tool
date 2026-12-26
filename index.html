@@ -5,127 +5,158 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>أبو سلطان - معالج ملفات حماية الأجور</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #eef2f7;
       margin: 0;
-      padding: 15px;
+      padding: 20px;
+      background: #f3f5f8;
       color: #1f2937;
     }
-    .container {
-      max-width: 640px;
-      margin: 20px auto;
-      background: #fff;
-      padding: 22px;
-      border-radius: 14px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
     }
-    h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
-    .subtitle { text-align: center; color: #6b7280; margin: 0 0 18px; font-size: 14px; }
-    label { display: block; font-weight: bold; margin: 12px 0 6px; font-size: 14px; }
-    input[type="text"], input[type="file"] {
+    h1 { margin: 0 0 6px; text-align: center; font-size: 28px; }
+    .subtitle { margin: 0 0 22px; text-align: center; color: #4b5563; font-size: 15px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+    .file-box, input[type="text"], .status-box {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
-    }
-    .status {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      font-size: 13px;
-    }
-    .btns { display: grid; gap: 10px; margin-top: 14px; }
-    button {
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px 14px;
       font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #fff;
+      background: #fff;
     }
-    .btn-primary { background: #1d4ed8; }
-    .btn-secondary { background: #0f766e; }
+    .file-box { display: flex; align-items: center; gap: 10px; }
+    .status-box { background: #f9fafb; color: #4b5563; }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-blue { background: #1d4ed8; }
+    .btn-teal { background: #0369a1; }
+    .btn-green { background: #0f766e; }
     .btn-dark { background: #334155; }
-    .btn-muted { background: #64748b; }
-    pre {
-      margin-top: 14px;
+    .btn-slate { background: #64748b; }
+    .preview {
+      width: 100%;
+      min-height: 190px;
+      border-radius: 12px;
       background: #0f172a;
       color: #e2e8f0;
       padding: 14px;
-      border-radius: 10px;
-      max-height: 280px;
-      overflow: auto;
-      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
       white-space: pre-wrap;
       word-break: break-word;
-      direction: ltr;
-      text-align: left;
+      margin-top: 6px;
+      margin-bottom: 14px;
     }
-    .note {
-      margin-top: 14px;
-      padding: 12px;
+    .notice {
       background: #fef3c7;
-      border-radius: 8px;
-      font-size: 13px;
+      border: 1px solid #f59e0b;
       color: #78350f;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="card">
     <h1>أبو سلطان</h1>
-    <p class="subtitle">معالج ملفات حماية الأجور (نسخة معاينة وتوقيع تجريبي محلي)</p>
+    <p class="subtitle">معالج ملفات حماية الأجور (توحيد تنسيق ومعاينة محلية بدون تاريخ)</p>
 
-    <label for="fileInput">اختر الملف الأساسي TXT</label>
-    <input id="fileInput" type="file" accept=".txt,text/plain" />
-
-    <label for="baseName">اسم الملف الناتج</label>
-    <input id="baseName" type="text" value="elmnfz" />
-
-    <div id="statusBox" class="status">لم يتم اختيار أي ملف بعد.</div>
-
-    <div class="btns">
-      <button class="btn-primary" id="downloadBtn" type="button">تحميل الملف المعالج (CRLF)</button>
-      <button class="btn-secondary" id="signBtn" type="button">توليد توقيع تجريبي في المعاينة فقط</button>
-      <button class="btn-dark" id="savePreviewBtn" type="button">حفظ نسخة المعاينة</button>
-      <button class="btn-muted" id="clearBtn" type="button">مسح البيانات</button>
+    <div class="field">
+      <label for="fileInput">اختر الملف الأساسي TXT</label>
+      <div class="file-box">
+        <input id="fileInput" type="file" accept=".txt,text/plain" />
+      </div>
     </div>
 
-    <pre id="previewBox">// ستظهر معاينة الملف هنا بعد اختياره</pre>
+    <div class="field">
+      <label for="outputName">اسم الملف الناتج</label>
+      <input id="outputName" type="text" value="elmnfz" />
+    </div>
 
-    <div class="note">
-      تنبيه: التوقيع الناتج (SHA-256) تجريبي محلي للمعاينة فقط ولا يغني عن التوقيع المعتمد في المنصات الرسمية.
+    <div class="field">
+      <div id="statusBox" class="status-box">لم يتم اختيار أي ملف بعد.</div>
+    </div>
+
+    <button id="normalizeBtn" class="btn btn-teal" type="button">مطابقة التنسيق مع المرجعي (إزالة المسافة الشاذة)</button>
+    <button id="downloadCrlfBtn" class="btn btn-blue" type="button">تحميل الملف المعالج (CRLF)</button>
+    <button id="demoSignBtn" class="btn btn-green" type="button">توليد توقيع تجريبي في المعاينة فقط (بدون تاريخ)</button>
+    <button id="savePreviewBtn" class="btn btn-dark" type="button">حفظ نسخة المعاينة</button>
+    <button id="clearBtn" class="btn btn-slate" type="button">مسح البيانات</button>
+
+    <div id="previewBox" class="preview">ستظهر معاينة الملف هنا بعد اختياره //</div>
+
+    <div class="notice">
+      تنبيه: مطابقة التنسيق تضبط الشكل ونهايات الأسطر (CRLF) فقط؛ أما التوقيع الرقمي الرسمي للبنك فلا يمكن إعادة توليده بنفس القيمة داخل المتصفح بدون مفتاح الاعتماد.
     </div>
   </div>
 
   <script>
-    let rawText = "";
-    let previewText = "";
-
     const fileInput = document.getElementById("fileInput");
-    const baseName = document.getElementById("baseName");
+    const outputName = document.getElementById("outputName");
     const statusBox = document.getElementById("statusBox");
     const previewBox = document.getElementById("previewBox");
 
-    function toCRLF(text) {
-      return text.replace(/\r?\n/g, "\r\n");
+    let currentContent = "";
+    let currentFileName = "";
+
+    function isPlaceholderPreview(text) {
+      return !text || text.startsWith("ستظهر معاينة الملف هنا");
     }
 
-    function triggerDownload(content, filename) {
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+    function getActiveText() {
+      return isPlaceholderPreview(previewBox.textContent) ? currentContent : previewBox.textContent;
+    }
+
+    function normalizeToLF(text) {
+      return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    }
+
+    function normalizeBankLines(text) {
+      return normalizeToLF(text)
+        .split("\n")
+        .map((line) => {
+          // إزالة أي مسافة شاذة قبل 01- في سطر الترويسة مع الحفاظ على باقي الحقول والتبويبات
+          let cleaned = line.replace(/\t[ ]+(01-)/g, "\t$1");
+          if (/^\s+01-/.test(cleaned)) {
+            cleaned = cleaned.replace(/^\s+/, "");
+          }
+          // إزالة المسافات الزائدة في نهاية السطر فقط
+          return cleaned.replace(/[ \r]+$/g, "");
+        });
+    }
+
+    function normalizeToCRLF(text) {
+      return normalizeBankLines(text).join("\r\n");
+    }
+
+    function updateStatus(extra = "") {
+      const text = getActiveText();
+      if (!text && !currentFileName) {
+        statusBox.textContent = "لم يتم اختيار أي ملف بعد.";
+        return;
+      }
+      const lines = normalizeToLF(text).split("\n").length;
+      const suffix = extra ? ` | ${extra}` : "";
+      statusBox.textContent = `الملف: ${currentFileName || "معاينة"} | عدد الأسطر: ${lines}${suffix}`;
     }
 
     async function sha256Hex(text) {
@@ -136,56 +167,85 @@
         .join("");
     }
 
+    function downloadTextFile(filename, content, useCRLF = false) {
+      const finalText = useCRLF ? normalizeToCRLF(content) : normalizeToLF(content);
+      const blob = new Blob([finalText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     fileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
-      rawText = await file.text();
-      previewText = rawText;
-      previewBox.textContent = previewText;
-      const lines = rawText.split(/\r?\n/).filter(Boolean).length;
-      statusBox.textContent = `تم تحميل: ${file.name} | عدد الأسطر غير الفارغة: ${lines}`;
+      currentFileName = file.name;
+      currentContent = await file.text();
+      previewBox.textContent = currentContent;
+      updateStatus("تم التحميل");
     });
 
-    document.getElementById("downloadBtn").addEventListener("click", () => {
-      const content = previewText || rawText;
-      if (!content) {
-        statusBox.textContent = "اختر ملف TXT أولاً.";
+    document.getElementById("normalizeBtn").addEventListener("click", () => {
+      const text = getActiveText();
+      if (!text) {
+        statusBox.textContent = "اختر ملفاً أو الصق نصاً أولاً.";
         return;
       }
-      const name = (baseName.value.trim() || "elmnfz") + "_processed.txt";
-      triggerDownload(toCRLF(content), name);
-      statusBox.textContent = `تم تنزيل ${name} بصيغة CRLF.`;
+      const normalized = normalizeBankLines(text).join("\n");
+      currentContent = normalized;
+      previewBox.textContent = normalized;
+      updateStatus("تمت مطابقة التنسيق");
     });
 
-    document.getElementById("signBtn").addEventListener("click", async () => {
-      const source = rawText || previewText;
-      if (!source) {
-        statusBox.textContent = "اختر ملف TXT أولاً لتوليد توقيع تجريبي.";
+    document.getElementById("downloadCrlfBtn").addEventListener("click", () => {
+      const textToSave = getActiveText();
+      if (!textToSave) {
+        statusBox.textContent = "اختر ملفاً أو أدخل نصاً أولاً.";
         return;
       }
-      const digest = await sha256Hex(source);
-      const stamp = new Date().toISOString();
-      previewText = `${source}\n# DEMO-SHA256: ${digest}\n# TIMESTAMP: ${stamp}`;
-      previewBox.textContent = previewText;
-      statusBox.textContent = "تمت إضافة التوقيع التجريبي في المعاينة فقط.";
+      const baseName = (outputName.value || "elmnfz").trim().replace(/\.txt$/i, "");
+      downloadTextFile(`${baseName}_processed.txt`, textToSave, true);
+      updateStatus("تم تنزيل CRLF");
+    });
+
+    document.getElementById("demoSignBtn").addEventListener("click", async () => {
+      const baseText = getActiveText();
+      if (!baseText) {
+        statusBox.textContent = "اختر ملفاً أو أدخل نصاً أولاً لتوليد البصمة.";
+        return;
+      }
+      const cleanText = normalizeBankLines(baseText)
+        .join("\n")
+        .replace(/\n?# DEMO-SHA256: [0-9a-f]+\s*$/i, "")
+        .replace(/\n?# TIMESTAMP: .*\s*$/gim, "");
+      const hash = await sha256Hex(cleanText);
+      const signedText = `${cleanText}\n# DEMO-SHA256: ${hash}`;
+      currentContent = signedText;
+      previewBox.textContent = signedText;
+      updateStatus("تم توليد بصمة بدون تاريخ");
     });
 
     document.getElementById("savePreviewBtn").addEventListener("click", () => {
-      if (!previewText) {
+      const textToSave = getActiveText();
+      if (!textToSave) {
         statusBox.textContent = "لا توجد معاينة لحفظها.";
         return;
       }
-      const name = (baseName.value.trim() || "elmnfz") + "_preview.txt";
-      triggerDownload(toCRLF(previewText), name);
-      statusBox.textContent = `تم حفظ نسخة المعاينة باسم ${name}.`;
+      const baseName = (outputName.value || "elmnfz").trim().replace(/\.txt$/i, "");
+      downloadTextFile(`${baseName}_preview.txt`, textToSave, false);
+      updateStatus("تم حفظ المعاينة");
     });
 
     document.getElementById("clearBtn").addEventListener("click", () => {
-      rawText = "";
-      previewText = "";
+      currentContent = "";
+      currentFileName = "";
       fileInput.value = "";
-      previewBox.textContent = "// ستظهر معاينة الملف هنا بعد اختياره";
-      statusBox.textContent = "تم مسح البيانات.";
+      previewBox.textContent = "ستظهر معاينة الملف هنا بعد اختياره //";
+      updateStatus();
     });
   </script>
 </body>
