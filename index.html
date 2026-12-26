@@ -98,14 +98,14 @@
 
     <button id="normalizeBtn" class="btn btn-teal" type="button">مطابقة التنسيق مع المرجعي (إزالة المسافة الشاذة)</button>
     <button id="downloadCrlfBtn" class="btn btn-blue" type="button">تحميل الملف المعالج (CRLF)</button>
-    <button id="demoSignBtn" class="btn btn-green" type="button">توليد توقيع تجريبي في المعاينة فقط (بدون تاريخ)</button>
+    <button id="demoSignBtn" class="btn btn-green" type="button">توليد Base64 من البيانات فقط (بدون تاريخ)</button>
     <button id="savePreviewBtn" class="btn btn-dark" type="button">حفظ نسخة المعاينة</button>
     <button id="clearBtn" class="btn btn-slate" type="button">مسح البيانات</button>
 
     <div id="previewBox" class="preview">ستظهر معاينة الملف هنا بعد اختياره //</div>
 
     <div class="notice">
-      تنبيه: مطابقة التنسيق تضبط الشكل ونهايات الأسطر (CRLF) فقط؛ أما التوقيع الرقمي الرسمي للبنك فلا يمكن إعادة توليده بنفس القيمة داخل المتصفح بدون مفتاح الاعتماد.
+      تنبيه: التوليد ينتج سطر Base64 اشتقاقياً ثابتاً للاختبار المحلي فقط (وليس توقيع البنك المعتمد)، وتوحيد CRLF يضبط الشكل ونهايات الأسطر.
     </div>
   </div>
 
@@ -134,12 +134,10 @@
       return normalizeToLF(text)
         .split("\n")
         .map((line) => {
-          // إزالة أي مسافة شاذة قبل 01- في سطر الترويسة مع الحفاظ على باقي الحقول والتبويبات
           let cleaned = line.replace(/\t[ ]+(01-)/g, "\t$1");
           if (/^\s+01-/.test(cleaned)) {
             cleaned = cleaned.replace(/^\s+/, "");
           }
-          // إزالة المسافات الزائدة في نهاية السطر فقط
           return cleaned.replace(/[ \r]+$/g, "");
         });
     }
@@ -159,12 +157,15 @@
       statusBox.textContent = `الملف: ${currentFileName || "معاينة"} | عدد الأسطر: ${lines}${suffix}`;
     }
 
-    async function sha256Hex(text) {
+    async function sha256Base64(text) {
       const data = new TextEncoder().encode(text);
       const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
+      const bytes = new Uint8Array(hashBuffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
     }
 
     function downloadTextFile(filename, content, useCRLF = false) {
@@ -215,18 +216,25 @@
     document.getElementById("demoSignBtn").addEventListener("click", async () => {
       const baseText = getActiveText();
       if (!baseText) {
-        statusBox.textContent = "اختر ملفاً أو أدخل نصاً أولاً لتوليد البصمة.";
+        statusBox.textContent = "اختر ملفاً أو الصق نصاً أولاً.";
         return;
       }
-      const cleanText = normalizeBankLines(baseText)
+
+      const lines = normalizeBankLines(baseText);
+      const dashIndex = lines.findIndex((line) => line.trim() === "-");
+      const bodyLines = dashIndex >= 0 ? lines.slice(0, dashIndex) : lines;
+
+      const cleanBody = bodyLines
         .join("\n")
-        .replace(/\n?# DEMO-SHA256: [0-9a-f]+\s*$/i, "")
-        .replace(/\n?# TIMESTAMP: .*\s*$/gim, "");
-      const hash = await sha256Hex(cleanText);
-      const signedText = `${cleanText}\n# DEMO-SHA256: ${hash}`;
+        .replace(/\n?# DEMO-SHA256:.*$/gim, "")
+        .replace(/\n?# TIMESTAMP:.*$/gim, "");
+
+      const sigBase64 = await sha256Base64(cleanBody);
+      const signedText = `${cleanBody}\n-\n${sigBase64}`;
+
       currentContent = signedText;
       previewBox.textContent = signedText;
-      updateStatus("تم توليد بصمة بدون تاريخ");
+      updateStatus("تم توليد Base64 من البيانات فقط");
     });
 
     document.getElementById("savePreviewBtn").addEventListener("click", () => {
