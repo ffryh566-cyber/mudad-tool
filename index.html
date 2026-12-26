@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أبو سلطان - معالج ملفات حماية الأجور</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 15px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 640px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
+    .subtitle { text-align: center; color: #6b7280; margin: 0 0 18px; font-size: 14px; }
+    label { display: block; font-weight: bold; margin: 12px 0 6px; font-size: 14px; }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 13px;
+    }
+    .btns { display: grid; gap: 10px; margin-top: 14px; }
+    button {
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-primary { background: #1d4ed8; }
+    .btn-secondary { background: #0f766e; }
+    .btn-dark { background: #334155; }
+    .btn-muted { background: #64748b; }
+    pre {
+      margin-top: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      max-height: 280px;
+      overflow: auto;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+    }
+    .note {
+      margin-top: 14px;
+      padding: 12px;
+      background: #fef3c7;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #78350f;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>أبو سلطان</h1>
+    <p class="subtitle">معالج ملفات حماية الأجور (نسخة معاينة وتوقيع تجريبي محلي)</p>
+
+    <label for="fileInput">اختر الملف الأساسي TXT</label>
+    <input id="fileInput" type="file" accept=".txt,text/plain" />
+
+    <label for="baseName">اسم الملف الناتج</label>
+    <input id="baseName" type="text" value="elmnfz" />
+
+    <div id="statusBox" class="status">لم يتم اختيار أي ملف بعد.</div>
+
+    <div class="btns">
+      <button class="btn-primary" id="downloadBtn" type="button">تحميل الملف المعالج (CRLF)</button>
+      <button class="btn-secondary" id="signBtn" type="button">توليد توقيع تجريبي في المعاينة فقط</button>
+      <button class="btn-dark" id="savePreviewBtn" type="button">حفظ نسخة المعاينة</button>
+      <button class="btn-muted" id="clearBtn" type="button">مسح البيانات</button>
+    </div>
+
+    <pre id="previewBox">// ستظهر معاينة الملف هنا بعد اختياره</pre>
+
+    <div class="note">
+      تنبيه: التوقيع الناتج (SHA-256) تجريبي محلي للمعاينة فقط ولا يغني عن التوقيع المعتمد في المنصات الرسمية.
+    </div>
+  </div>
+
+  <script>
+    let rawText = "";
+    let previewText = "";
+
+    const fileInput = document.getElementById("fileInput");
+    const baseName = document.getElementById("baseName");
+    const statusBox = document.getElementById("statusBox");
+    const previewBox = document.getElementById("previewBox");
+
+    function toCRLF(text) {
+      return text.replace(/\r?\n/g, "\r\n");
+    }
+
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      rawText = await file.text();
+      previewText = rawText;
+      previewBox.textContent = previewText;
+      const lines = rawText.split(/\r?\n/).filter(Boolean).length;
+      statusBox.textContent = `تم تحميل: ${file.name} | عدد الأسطر غير الفارغة: ${lines}`;
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const content = previewText || rawText;
+      if (!content) {
+        statusBox.textContent = "اختر ملف TXT أولاً.";
+        return;
+      }
+      const name = (baseName.value.trim() || "elmnfz") + "_processed.txt";
+      triggerDownload(toCRLF(content), name);
+      statusBox.textContent = `تم تنزيل ${name} بصيغة CRLF.`;
+    });
+
+    document.getElementById("signBtn").addEventListener("click", async () => {
+      const source = rawText || previewText;
+      if (!source) {
+        statusBox.textContent = "اختر ملف TXT أولاً لتوليد توقيع تجريبي.";
+        return;
+      }
+      const digest = await sha256Hex(source);
+      const stamp = new Date().toISOString();
+      previewText = `${source}\n# DEMO-SHA256: ${digest}\n# TIMESTAMP: ${stamp}`;
+      previewBox.textContent = previewText;
+      statusBox.textContent = "تمت إضافة التوقيع التجريبي في المعاينة فقط.";
+    });
+
+    document.getElementById("savePreviewBtn").addEventListener("click", () => {
+      if (!previewText) {
+        statusBox.textContent = "لا توجد معاينة لحفظها.";
+        return;
+      }
+      const name = (baseName.value.trim() || "elmnfz") + "_preview.txt";
+      triggerDownload(toCRLF(previewText), name);
+      statusBox.textContent = `تم حفظ نسخة المعاينة باسم ${name}.`;
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      rawText = "";
+      previewText = "";
+      fileInput.value = "";
+      previewBox.textContent = "// ستظهر معاينة الملف هنا بعد اختياره";
+      statusBox.textContent = "تم مسح البيانات.";
+    });
+  </script>
+</body>
+</html>
